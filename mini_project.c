@@ -9,11 +9,13 @@
 typedef enum { LINE, RECT, TRI, CIRC } Type;
 typedef struct { int id; bool on; Type t; int x[3], y[3], r; } Shape;
 
-Shape S[MAX]; int cnt=0, nid=1;
+Shape S[MAX]; int cnt = 0, nid = 1;
 
+/* ── Utilities ─────────────────────────────────────────── */
 void flush(){ int c; while((c=getchar())!='\n'&&c!=EOF); }
 Shape *find(int id){ for(int i=0;i<cnt;i++) if(S[i].id==id&&S[i].on) return &S[i]; return NULL; }
 
+/* ── Drawing ───────────────────────────────────────────── */
 void px(char c[H][W],int x,int y){ if(x>=0&&x<W&&y>=0&&y<H) c[y][x]='*'; }
 
 void drawline(char c[H][W],int x0,int y0,int x1,int y1){
@@ -31,7 +33,9 @@ void drawrect(char c[H][W],int x,int y,int w,int h){
 }
 
 void drawtri(char c[H][W],int*x,int*y){
-    drawline(c,x[0],y[0],x[1],y[1]); drawline(c,x[1],y[1],x[2],y[2]); drawline(c,x[2],y[2],x[0],y[0]);
+    drawline(c,x[0],y[0],x[1],y[1]);
+    drawline(c,x[1],y[1],x[2],y[2]);
+    drawline(c,x[2],y[2],x[0],y[0]);
 }
 
 void drawcirc(char c[H][W],int xc,int yc,int r){
@@ -39,10 +43,12 @@ void drawcirc(char c[H][W],int xc,int yc,int r){
     while(y>=x){
         px(c,xc+x,yc+y); px(c,xc-x,yc+y); px(c,xc+x,yc-y); px(c,xc-x,yc-y);
         px(c,xc+y,yc+x); px(c,xc-y,yc+x); px(c,xc+y,yc-x); px(c,xc-y,yc-x);
-        if(d>0){y--;d+=4*(x-y)+10;}else d+=4*x+6; x++;
+        if(d>0){ y--; d+=4*(x-y)+10; } else d+=4*x+6;
+        x++;
     }
 }
 
+/* ── Display ───────────────────────────────────────────── */
 void display(){
     char c[H][W];
     for(int i=0;i<H;i++) for(int j=0;j<W;j++) c[i][j]='_';
@@ -60,6 +66,7 @@ void display(){
     putchar('\n');
 }
 
+/* ── List ──────────────────────────────────────────────── */
 void list_shapes(){
     const char *nm[]={"LINE","RECT","TRIANGLE","CIRCLE"};
     puts("\n ID  Type       Parameters"); puts(" --  ----       ----------");
@@ -67,13 +74,14 @@ void list_shapes(){
     for(int i=0;i<cnt;i++){
         Shape *s=&S[i]; if(!s->on) continue; found++;
         printf(" %-4d%-11s",s->id,nm[s->t]);
-        if(s->t==CIRC)      printf("center=(%d,%d) r=%d\n",s->x[0],s->y[0],s->r);
-        else if(s->t==TRI)  printf("(%d,%d) (%d,%d) (%d,%d)\n",s->x[0],s->y[0],s->x[1],s->y[1],s->x[2],s->y[2]);
-        else                printf("(%d,%d) -> (%d,%d)\n",s->x[0],s->y[0],s->x[1],s->y[1]);
+        if(s->t==CIRC)     printf("center=(%d,%d) r=%d\n",s->x[0],s->y[0],s->r);
+        else if(s->t==TRI) printf("(%d,%d) (%d,%d) (%d,%d)\n",s->x[0],s->y[0],s->x[1],s->y[1],s->x[2],s->y[2]);
+        else               printf("(%d,%d) -> (%d,%d)\n",s->x[0],s->y[0],s->x[1],s->y[1]);
     }
     if(!found) puts(" (none)");
 }
 
+/* ── Read params ───────────────────────────────────────── */
 void read_params(Shape *s){
     if(s->t==LINE||s->t==RECT){
         printf("  %s",s->t==LINE?"x1 y1 x2 y2: ":"x y width height: ");
@@ -87,9 +95,11 @@ void read_params(Shape *s){
     flush();
 }
 
+/* ── Add / Delete / Modify ─────────────────────────────── */
 void add_shape(){
     if(cnt>=MAX){ puts("  [!] Limit reached."); return; }
-    int t; puts("  1=Line  2=Rect  3=Triangle  4=Circle");
+    int t;
+    puts("  1=Line  2=Rect  3=Triangle  4=Circle");
     printf("  Type: "); scanf("%d",&t); flush();
     if(t<1||t>4){ puts("  [!] Invalid type."); return; }
     Shape s={nid++,true,(Type)(t-1),{0,0,0},{0,0,0},0};
@@ -113,6 +123,7 @@ void mod_shape(){
     read_params(s); puts("  [OK] Updated.");
 }
 
+/* ── Main ──────────────────────────────────────────────── */
 int main(){
     puts("=== 2D Graphics Editor  (60 x 25 canvas) ===");
     int ch;
@@ -126,7 +137,7 @@ int main(){
             case 3: mod_shape();   break;
             case 4: display();     break;
             case 5: list_shapes(); break;
-            case 0: puts("Bye!"); break;
+            case 0: puts("Bye!");  break;
             default: puts("  [!] Invalid.");
         }
     }while(ch!=0);
